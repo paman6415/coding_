@@ -1,0 +1,112 @@
+{
+  "input_csv": "sample_data/transactions_data.csv",
+  
+  "data_quality": {
+    "enabled": true,
+    "remove_duplicates": true,
+    "handle_nulls": "ignore",
+    "null_threshold": 90,
+    "detect_outliers": true,
+    "outlier_threshold": 3.0,
+    "required_columns": ["Transaction ID", "Total Amount"]
+  },
+  
+  "performance": {
+    "use_chunking": true,
+    "chunk_size": 100,
+    "chunk_threshold_mb": 500
+  },
+  
+  "derived_fields": {
+    "month": "Date[5:7]",
+    "year": "Date[:4]"
+  },
+  
+  "operations": [
+    {
+      "name": "category_performance",
+      "type": "groupby",
+      "group_by": ["Product Category"],
+      "metrics": {
+        "Total Amount": ["sum", "avg", "count"],
+        "Quantity": ["sum", "avg"]
+      },
+      "sort": {
+        "by": "Total Amount_sum",
+        "order": "desc"
+      }
+    },
+    {
+      "name": "gender_spending_analysis",
+      "type": "groupby",
+      "group_by": ["Gender", "Product Category"],
+      "metrics": {
+        "Total Amount": ["sum", "avg"],
+        "Quantity": ["sum"]
+      },
+      "sort": {
+        "by": "Total Amount_sum",
+        "order": "desc"
+      }
+    },
+    {
+      "name": "age_demographics",
+      "type": "groupby",
+      "group_by": ["Gender"],
+      "metrics": {
+        "Age": ["avg", "min", "max"],
+        "Total Amount": ["sum", "avg"]
+      }
+    },
+    {
+      "name": "monthly_sales_trend",
+      "type": "groupby",
+      "group_by": ["year", "month"],
+      "metrics": {
+        "Total Amount": ["sum", "count"],
+        "Quantity": ["sum"]
+      },
+      "sort": {
+        "by": "Total Amount_sum",
+        "order": "desc"
+      },
+      "limit": 12
+    },
+    {
+      "name": "top_categories_per_gender",
+      "type": "groupby",
+      "group_by": ["Gender", "Product Category"],
+      "metrics": {
+        "Total Amount": ["sum"]
+      },
+      "post": {
+        "top_per": "Gender",
+        "by": "Total Amount_sum",
+        "top": 2
+      }
+    },
+    {
+      "name": "overall_statistics",
+      "type": "aggregation",
+      "metrics": {
+        "Total Amount": ["sum", "avg", "min", "max"],
+        "Quantity": ["sum", "avg"],
+        "Age": ["avg", "min", "max"]
+      }
+    },
+    {
+      "name": "customer_spending_patterns",
+      "type": "groupby",
+      "group_by": ["Gender", "Product Category"],
+      "metrics": {
+        "Total Amount": ["avg", "max"],
+        "Quantity": ["avg"]
+      },
+      "sort": {
+        "by": "Total Amount_avg",
+        "order": "desc"
+      },
+      "limit": 5
+    }
+  ]
+}
