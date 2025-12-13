@@ -1,6 +1,11 @@
 import sys
+import os
 import json
 import argparse
+
+# Add src directory to Python path to find analytics_core module
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'src'))
+
 from analytics_core.configuration_manager import load_configuration
 from analytics_core.data_loader import load_dataset, compute_derived_columns
 from analytics_core.data_processor import DataProcessor
